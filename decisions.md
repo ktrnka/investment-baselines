@@ -82,8 +82,12 @@ A subagent reviewed the page as an experienced advisor; treated as one simulated
 - **2026-12-07: Temporarily publish the site on GitHub Pages, public repo.** So the reviewer can open it without a local setup. This
   redistributes Tiingo-derived numbers, which the personal-use license doesn't cover; accepted as temporary until a license or another
   data source is sorted out. Pages are marked `noindex` to keep them out of search results.
-- **2026-12-07: Build locally and force-push only the rendered site to `gh-pages` (`scripts/publish-pages.sh`).** The API key never leaves
+- *Superseded by the next entry.* **2026-12-07: Build locally and force-push only the rendered site to `gh-pages` (`scripts/publish-pages.sh`).** The API key never leaves
   this machine, `main` never holds Tiingo data, and the force-push keeps just one copy of the data instead of a history of them.
   (Rejected: a GitHub Action, which would store the key on GitHub.)
+- **2026-12-07: Instead, commit the rendered site to `docs/` on `main` (`scripts/build-site.sh`); Pages serves `main` /docs.** Keith: the
+  gh-pages script was more setup than this needs. Publishing is now build, commit, push. Cost: each publish adds a copy of the
+  Tiingo-derived numbers to `main`'s history. The raw cache stays ignored, and the key still never leaves this machine.
+  `decisions.md` moved from `docs/` to the repo root, since GitHub only serves `/` or `/docs`.
 - **2026-12-07: History squashed and docs scrubbed before the repo went public.** Removed personal details about the reviewer; commits use
   a GitHub noreply address.

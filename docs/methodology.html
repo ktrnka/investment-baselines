@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>How it's built and how to check it</title>
+  <link rel="stylesheet" href="/investment-baselines/assets/css/style.css">
+  
+  <script src="https://cdn.jsdelivr.net/npm/vega@6.4.0/build/vega.min.js" integrity="sha384-VKdcJr3ZaBIJMbVcopTAI/JEuUkSY6qnwVu9iLuw0DnQ9gQ1JjsfZJhXFQAgNi43" crossorigin="anonymous"></script>
+  
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@6.4.1/build/vega-lite.min.js" integrity="sha384-QtG7pnWvq1Tk0Rcvl53B1TEVw7U1PUqfciCz3XMUqSmi1fNpJwiv5ml+m5NeOOzH" crossorigin="anonymous"></script>
+  
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@7.4.0/build/vega-embed.min.js" integrity="sha384-hiU6oY6F3PF7YveRvOwKIAv7+mSYoOwrAFmJrfrlAyNOwvhqFts9SMptMsznvGz8" crossorigin="anonymous"></script>
+  
+</head>
+<body>
+  <main>
+    
+
+
+
+
+<p class="back"><a href="/investment-baselines/">← Back to the report</a></p>
+<h1>How it's built and how to check it</h1>
+<p class="asof">Month ending <strong>Nov 30, 2026</strong></p>
+
+<h2>The model portfolio</h2>
+<p>Monthly-rebalanced blend: stocks 60% VTSAX / 40% VTIAX, bonds 70% VBTLX / 30% VTABX. The split inside each half follows Vanguard's LifeStrategy funds. Returns are total return; periods longer than a year are shown per year (annualized), with the total for the period alongside. Total return is price change plus reinvested distributions, net of the funds'
+  expense ratios, before any advisory fee.</p>
+<p>The risk score sets the stock/bond mix. Linear: risk 20 = all bonds, risk 80 = all stocks.
+  <strong>These scores are illustrative, not Nitrogen Risk Numbers.</strong> Once we have Nitrogen's scores for the LifeStrategy funds, the
+  model will use them instead.</p>
+
+<h2>The ranges</h2>
+<dl class="meta wide">
+  <dt>Normal range</dt><dd>Where the model might reasonably have landed given the market over this same period. Other common index mixes at the same stock/bond split (different US/international stock splits, with or without international bonds) are compared with the model over every past period of the same length; the standard deviation of those gaps sets the width. Shown as ±2 standard deviations
+    (about 95% of cases, if outcomes are roughly bell-shaped).</dd><dt>Historical range</dt><dd>How much the model&#39;s returns at this stock/bond mix have varied from one period to the next (good markets and bad), centered on this period&#39;s model return. Much wider than the normal range because it ignores what the market did this period. Shown as ±2 standard deviations
+    (about 95% of cases, if outcomes are roughly bell-shaped).</dd>
+</dl>
+<p>History used: July 2013 to November 2026, the span
+  when all four component funds have data (the international bond fund starts in mid-2013). That excludes 2008 and 2000–02, so the ranges
+  reflect a mostly calm stretch. Longer periods rest on fewer distinct stretches of history: the 5-year range draws on only about
+  2
+  non-overlapping 5-year periods, so treat it as rough.</p>
+
+<h2>Comparing an account</h2>
+<p>Use the account's time-weighted return for the same close-to-close dates, gross of the advisory fee. The model has no cash flows and
+  no advisory fee. Accounts holding munis, cash, individual stocks or active funds will often land outside the normal range. That means
+  they're unusual compared with an index mix, not that something is wrong.</p>
+
+<h2>Check against Vanguard's published returns</h2>
+<p>Our returns for the LifeStrategy funds, in the form Vanguard publishes them: 1 year total, 3/5/10 years per year, as of
+  Nov 30, 2026. Vanguard shows month-end and quarter-end figures on each fund's Performance tab.
+  Vanguard's figures haven't been entered yet; once they're added to the config, this table shows the gaps.</p>
+<table class="grid narrow">
+  <thead><tr><th>Fund</th><th>1 yr</th><th>3 yrs, per yr</th><th>5 yrs, per yr</th><th>10 yrs, per yr</th><th>Look up</th></tr></thead>
+  <tbody>
+    <tr><td title="LifeStrategy Income (20/80)">VASIX</td>
+      <td class="num">1.84%</td><td class="num">6.61%</td><td class="num">1.96%</td><td class="num">3.84%</td>
+      
+      <td><a href="https://www.morningstar.com/funds/xnas/vasix/performance" target="_blank" rel="noopener">Morningstar</a> · <a href="https://investor.vanguard.com/investment-products/mutual-funds/profile/vasix" target="_blank" rel="noopener">Vanguard</a></td></tr>
+  
+    <tr><td title="LifeStrategy Conservative Growth (40/60)">VSCGX</td>
+      <td class="num">3.68%</td><td class="num">9.37%</td><td class="num">3.98%</td><td class="num">5.96%</td>
+      
+      <td><a href="https://www.morningstar.com/funds/xnas/vscgx/performance" target="_blank" rel="noopener">Morningstar</a> · <a href="https://investor.vanguard.com/investment-products/mutual-funds/profile/vscgx" target="_blank" rel="noopener">Vanguard</a></td></tr>
+  
+    <tr><td title="LifeStrategy Moderate Growth (60/40)">VSMGX</td>
+      <td class="num">5.57%</td><td class="num">12.08%</td><td class="num">5.94%</td><td class="num">8.0%</td>
+      
+      <td><a href="https://www.morningstar.com/funds/xnas/vsmgx/performance" target="_blank" rel="noopener">Morningstar</a> · <a href="https://investor.vanguard.com/investment-products/mutual-funds/profile/vsmgx" target="_blank" rel="noopener">Vanguard</a></td></tr>
+  
+    <tr><td title="LifeStrategy Growth (80/20)">VASGX</td>
+      <td class="num">7.4%</td><td class="num">14.8%</td><td class="num">7.85%</td><td class="num">10.01%</td>
+      
+      <td><a href="https://www.morningstar.com/funds/xnas/vasgx/performance" target="_blank" rel="noopener">Morningstar</a> · <a href="https://investor.vanguard.com/investment-products/mutual-funds/profile/vasgx" target="_blank" rel="noopener">Vanguard</a></td></tr>
+  </tbody>
+</table>
+
+<h2 id="model-vs-actual">Model vs. the actual LifeStrategy funds</h2>
+<p>Model return at each fund's stock/bond mix minus the fund's actual return, in percentage points (per year for 3 and 5 years).
+  Positive means the model did better than the fund. Small gaps are
+  expected: LifeStrategy funds hold Total Bond Market II (not available to individual investors), pay a small fund-of-funds cost, and rebalance on
+  their own schedule.</p>
+<table class="grid narrow">
+  <thead><tr><th>Fund</th><th>Last month</th><th>Last quarter (Q3 2026)</th><th>Last 12 months</th><th>Last 3 years</th><th>Last 5 years</th></tr></thead>
+  <tbody>
+  
+    <tr><td>VASIX</td>
+    
+      <td class="num">0.07</td>
+    
+      <td class="num">0.01</td>
+    
+      <td class="num">-0.06</td>
+    
+      <td class="num">-0.06</td>
+    
+      <td class="num">-0.02</td>
+    
+    </tr>
+  
+    <tr><td>VSCGX</td>
+    
+      <td class="num">0.05</td>
+    
+      <td class="num">-0.05</td>
+    
+      <td class="num">0.02</td>
+    
+      <td class="num">-0.09</td>
+    
+      <td class="num">-0.02</td>
+    
+    </tr>
+  
+    <tr><td>VSMGX</td>
+    
+      <td class="num">0.06</td>
+    
+      <td class="num">-0.03</td>
+    
+      <td class="num">0.01</td>
+    
+      <td class="num">-0.06</td>
+    
+      <td class="num">0.02</td>
+    
+    </tr>
+  
+    <tr><td>VASGX</td>
+    
+      <td class="num">0.06</td>
+    
+      <td class="num">-0.04</td>
+    
+      <td class="num">0.04</td>
+    
+      <td class="num">-0.02</td>
+    
+      <td class="num">0.08</td>
+    
+    </tr>
+  
+  </tbody>
+</table>
+
+
+<h2>Data corrections</h2>
+<p>On these days our price data (Tiingo) recorded a distribution that doesn't match the fund's drop in NAV. We used the amount the NAV drop
+  implies instead. This affects only the LifeStrategy dots, not the model. Vanguard's distribution history would confirm the true amounts.</p>
+<table class="grid narrow">
+  <thead><tr><th>Fund</th><th>Date</th><th>Recorded</th><th>Used</th><th>Basis</th></tr></thead>
+  <tbody>
+    <tr><td>VASIX</td><td>Dec 28, 2017</td><td class="num">$0.0197</td><td class="num">$0.146</td><td>estimate from NAV drop</td></tr>
+  
+    <tr><td>VSCGX</td><td>Dec 28, 2017</td><td class="num">$0.0506</td><td class="num">$0.201</td><td>estimate from NAV drop</td></tr>
+  
+    <tr><td>VSMGX</td><td>Dec 28, 2017</td><td class="num">$0.0434</td><td class="num">$0.368</td><td>estimate from NAV drop</td></tr>
+  
+    <tr><td>VASIX</td><td>Dec 30, 2024</td><td class="num">$0.8077</td><td class="num">$0.51</td><td>estimate from NAV drop</td></tr>
+  
+    <tr><td>VSCGX</td><td>Dec 30, 2024</td><td class="num">$1.8485</td><td class="num">$1.066</td><td>estimate from NAV drop</td></tr>
+  
+    <tr><td>VSMGX</td><td>Dec 30, 2024</td><td class="num">$3.2362</td><td class="num">$1.893</td><td>estimate from NAV drop</td></tr>
+  </tbody>
+</table>
+
+
+
+
+<h2 id="glossary">Definitions</h2>
+<dl class="glossary">
+  <dt id="g-model">Model portfolio</dt><dd>A hypothetical index portfolio at a given stock/bond mix, built the way Vanguard LifeStrategy funds are and rebalanced to its target weights at every month-end. Computed from the funds&#39; actual returns; no one holds it.</dd><dt id="g-risk-score">Risk score</dt><dd>Where a portfolio sits on Nitrogen&#39;s 1-99 scale. For now the scores here are illustrative: a straight line from 20 (100% bonds) to 80 (100% stocks), not actual Nitrogen Risk Numbers.</dd><dt id="g-total-return">Total return</dt><dd>Price change plus all distributions (dividends, interest, capital gains), reinvested. Net of fund expense ratios; before any advisory fee.</dd><dt id="g-per-year">Per year (annualized)</dt><dd>The yearly rate that compounds to the period&#39;s total return, the way Morningstar and fund fact sheets show 3- and 5-year returns. Example: 5.9% per year for 5 years is about 33% in total.</dd><dt id="g-normal-range">Normal range</dt><dd>Where the model might reasonably have landed given the market over this same period. Other common index mixes at the same stock/bond split (more or less international stock, with or without international bonds) are compared with the model over every past period of the same length; the band is the model ± 2 standard deviations of those gaps (about 95% of cases). Outside it means unusual compared with an index mix, not necessarily a problem.</dd><dt id="g-historical-range">Historical range</dt><dd>How much the model&#39;s returns at this mix have varied from one period to the next since mid-2013, good markets and bad, shown as ± 2 standard deviations around this period&#39;s model return. Much wider than the normal range because it ignores what the market did this period. Off by default.</dd><dt id="g-std-dev">Standard deviation</dt><dd>A measure of spread. If outcomes are roughly bell-shaped, about two-thirds fall within ±1 standard deviation and about 95% within ±2.</dd><dt id="g-reference-fund">LifeStrategy funds (orange dots)</dt><dd>Real Vanguard LifeStrategy funds plotted at their stock/bond mix. Their actual returns should sit close to the model line, which checks that the model is built correctly.</dd><dt id="g-endpoints">100% bonds / 100% stocks (diamonds)</dt><dd>The two ends of the model line. They&#39;re blends of the component funds, not single funds; the labels on each chart show the recipe (e.g. 60% VTSAX + 40% VTIAX).</dd><dt id="g-close-dates">Close-to-close dates</dt><dd>Each period runs from the closing price (NAV) on the last trading day before it to the close on its last trading day, like month-end and quarter-end figures on fund sites.</dd><dt id="g-rebalancing">Rebalancing effect</dt><dd>The model resets to its target weights each month-end, so over several months it differs a little from simply averaging the funds&#39; returns by weight. The worked examples show the size of that difference.</dd><dt id="g-distribution">Distribution</dt><dd>A payout from a fund (dividends, interest, capital gains). On the ex-date the NAV drops by about the amount paid; total return assumes it&#39;s reinvested.</dd><dt id="g-data-correction">Data correction</dt><dd>A few distributions in our price data (Tiingo) don&#39;t match the fund&#39;s NAV drop that day. We replaced them with the amount the NAV drop implies. This affects only the LifeStrategy dots, not the model.</dd><dt id="g-compare-account">Comparing an account</dt><dd>Use the account&#39;s time-weighted return for the same dates, gross of the advisory fee, since the model has no cash flows and no advisory fee.</dd>
+</dl>
+
+<footer class="fineprint">Hypothetical, backtested index portfolios; not investment advice and not for clients. Price data from Tiingo; not for
+  redistribution. Built 2026-12-07 20:26 UTC.</footer>
+
+  </main>
+</body>
+</html>

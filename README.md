@@ -16,7 +16,7 @@ cd site && bundle install && bundle exec jekyll serve   # http://localhost:4000
 - Print to PDF from the browser: each period gets its own page.
 - "Highlight a risk score" marks that score on every chart and gives its exact numbers. The URL keeps it (`?risk=47`), and the historical-range checkbox (`?hist=1`), so bookmarks and printouts do too.
 - The build prints its checks (history used, model vs. LifeStrategy funds, our numbers in Vanguard's published format) and writes `site/_data/baseline.json` and `site/assets/specs/<period>.json`. Both are Tiingo-derived and git-ignored.
-- Publish to GitHub Pages: `scripts/publish-pages.sh` (builds locally, force-pushes only the rendered site to the `gh-pages` branch).
+- Publish: `scripts/build-site.sh` renders the site into `docs/`; commit and push. GitHub Pages serves `main` /docs.
 - Tests: `uv run pytest` (synthetic data, no network, ~20s). Lint: `uv run ruff check src tests`.
 
 ## How it works
@@ -27,7 +27,7 @@ cd site && bundle install && bundle exec jekyll serve   # http://localhost:4000
 - **Historical range** (off by default, checkbox): ± 2 std. dev. of the model's own past returns. Much wider.
 - **Reference markers**: the four LifeStrategy funds (VASIX, VSCGX, VSMGX, VASGX) and the 100% bonds / 100% stocks ends of the line.
 
-Settings: `config/baseline.yaml`. Why each choice was made: `docs/decisions.md`.
+Settings: `config/baseline.yaml`. Why each choice was made: `decisions.md`.
 
 ## Validation status (as-of 2026-11)
 
@@ -43,4 +43,4 @@ Settings: `config/baseline.yaml`. Why each choice was made: `docs/decisions.md`.
 - How many standard deviations wide should each period's range be? (2 everywhere, about 95%.)
 - Vanguard's published returns aren't entered yet (`validation.published_returns`), so the Vanguard check has no gap column.
 - The Morningstar links are unverified (Morningstar blocks automated requests); the Vanguard links work.
-- **Tiingo license.** Individual plans are personal/internal use only. `data/cache/` and build outputs stay out of `main`; the site is on GitHub Pages temporarily, which a Tiingo license (or another data source) should replace.
+- **Tiingo license.** Individual plans are personal/internal use only. the raw cache stays out of git, but the rendered site (`docs/`) is committed and on GitHub Pages temporarily, which a Tiingo license (or another data source) should replace.

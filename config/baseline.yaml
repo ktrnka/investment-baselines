@@ -1,5 +1,5 @@
 # Risk-level return baseline configuration.
-# Everything the build needs lives here; see docs/decisions.md for why things are set this way.
+# Everything the build needs lives here; see decisions.md for why things are set this way.
 
 data:
   source: tiingo   # the only supported source for now
@@ -22,7 +22,7 @@ returns:
   annualize_over_1y: true
 
 baseline:
-  # LifeStrategy-style building blocks (Admiral shares; see docs/decisions.md).
+  # LifeStrategy-style building blocks (Admiral shares; see decisions.md).
   components:
     us_stock: VTSAX
     intl_stock: VTIAX

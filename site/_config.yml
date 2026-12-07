@@ -1,5 +1,5 @@
 title: Return baselines by risk level
-description: Contains Tiingo-derived data; not for redistribution. Published to GitHub Pages by scripts/publish-pages.sh (sets baseurl).
+description: Contains Tiingo-derived data; not for redistribution. Rendered into ../docs for GitHub Pages by scripts/build-site.sh (sets baseurl).
 exclude:
   - Gemfile
   - Gemfile.lock
