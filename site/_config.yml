@@ -1,0 +1,16 @@
+title: Return baselines by risk level
+description: Contains Tiingo-derived data; not for redistribution. Published to GitHub Pages by scripts/publish-pages.sh (sets baseurl).
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+# Chart libraries, pinned with Subresource Integrity hashes. To upgrade: change the version, then recompute with
+#   curl -s https://cdn.jsdelivr.net/npm/<file> | openssl dgst -sha384 -binary | base64
+# vega-lite must match the schema Altair emits (altair.SCHEMA_VERSION).
+vega_scripts:
+  - file: vega@6.4.0/build/vega.min.js
+    sri: sha384-VKdcJr3ZaBIJMbVcopTAI/JEuUkSY6qnwVu9iLuw0DnQ9gQ1JjsfZJhXFQAgNi43
+  - file: vega-lite@6.4.1/build/vega-lite.min.js
+    sri: sha384-QtG7pnWvq1Tk0Rcvl53B1TEVw7U1PUqfciCz3XMUqSmi1fNpJwiv5ml+m5NeOOzH
+  - file: vega-embed@7.4.0/build/vega-embed.min.js
+    sri: sha384-hiU6oY6F3PF7YveRvOwKIAv7+mSYoOwrAFmJrfrlAyNOwvhqFts9SMptMsznvGz8

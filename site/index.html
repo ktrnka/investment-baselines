@@ -1,0 +1,189 @@
+---
+layout: default
+---
+{%- comment -%}
+  The report. Renders site/_data/baseline.json (written by `uv run baseline build`); definitions come from
+  _data/glossary.yml via _includes/term.html. All text from data is escaped. Details and checks live on methodology.html.
+{%- endcomment -%}
+{% assign b = site.data.baseline %}
+{% assign primary = b.bands.shown | first %}
+{% assign has_compare = b.bands.shown.size | minus: 1 %}
+
+<header class="report-header">
+  <h1>Return baselines by risk level</h1>
+  <p class="asof">Month ending <strong>{{ b.as_of_date | date: "%b %-d, %Y" }}</strong>
+    · {% include term.html id="model" text="Hypothetical index model portfolios" %} for internal review, not for clients</p>
+  {% if b.mapping.placeholder %}
+  <p class="callout warn"><strong>Risk scores are illustrative, not Nitrogen Risk Numbers.</strong>
+    They place 100% bonds at 20 and 100% stocks at 80 on a straight line.</p>
+  {% endif %}
+  <p class="howto">Find the account's risk score and its {% include term.html id="compare-account" text="return for the same dates" %}.
+    Inside the blue {% include term.html id="normal-range" text="normal range" %}: in line with index portfolios at that risk level.
+    Outside: worth a closer look. That means unusual compared with an index mix, not necessarily a problem.</p>
+  {% assign grid0 = b.periods[0].grid %}{% assign risk_lo = grid0.first.risk %}{% assign risk_hi = grid0.last.risk %}
+  <form class="pick" onsubmit="return false">
+    <label for="risk-pick">Highlight a {% include term.html id="risk-score" text="risk score" %}:</label>
+    <input type="number" id="risk-pick" min="{{ risk_lo }}" max="{{ risk_hi }}" step="1" inputmode="numeric" placeholder="{{ risk_lo }}–{{ risk_hi }}">
+    <button type="button" id="risk-clear">Clear</button>
+    <span class="pick-msg" id="risk-msg" role="status"></span>
+  </form>
+  <nav class="controls">
+    {% for p in b.periods %}<a href="#period-{{ p.key }}">{{ p.label }}</a>{% endfor %}
+    <a class="more" href="{{ '/methodology.html' | relative_url }}">How it's built &amp; how to check the numbers →</a>
+    {% if has_compare > 0 %}
+    <label class="toggle"><input type="checkbox" id="show-hist"> Show {% include term.html id="historical-range" text="historical range" %}</label>
+    {% endif %}
+  </nav>
+</header>
+
+{% for p in b.periods %}
+<section class="period" id="period-{{ p.key }}">
+  <h2>{{ p.label }}</h2>
+  <p class="dates">{% include term.html id="close-dates" text="Close" %} {{ p.start_date | date: "%b %-d, %Y" }} → close {{ p.end_date | date: "%b %-d, %Y" }}
+    · {% include term.html id="total-return" text="total return" %}{% if p.annualized %}, shown {% include term.html id="per-year" text="per year" %}{% endif %}</p>
+  <div class="chart" id="chart-{{ p.key }}" data-spec="{{ '/assets/specs/' | relative_url }}{{ p.key }}.json"></div>
+  <p class="pick-summary" data-period="{{ p.key }}" hidden></p>
+  <script type="application/json" class="grid-data" data-period="{{ p.key }}">{{ p.grid | jsonify }}</script>
+  <table class="grid" data-period="{{ p.key }}">
+    <thead>
+      <tr>
+        <th rowspan="2">{% include term.html id="risk-score" text="Risk score" %}{% if b.mapping.placeholder %}*{% endif %}</th>
+        <th rowspan="2">Stocks</th>
+        <th rowspan="2">{% include term.html id="model" text="Model" %}{% if p.annualized %} per year{% endif %}</th>
+        {% if p.annualized %}<th rowspan="2" class="sub">Total, {{ p.months | divided_by: 12 }} yrs</th>{% endif %}
+        {% for m in b.bands.shown %}
+        <th colspan="2" class="{% unless forloop.first %}hist{% endunless %}">{% if forloop.first %}{% include term.html id="normal-range" text=m.label %}{% else %}{% include term.html id="historical-range" text=m.label %}{% endif %}</th>
+        {% endfor %}
+      </tr>
+      <tr>
+        {% for m in b.bands.shown %}{% unless forloop.first %}{% assign c = "hist" %}{% else %}{% assign c = "" %}{% endunless %}
+        <th class="{{ c }}">Low</th><th class="{{ c }}">High</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in p.table %}
+      <tr data-risk="{{ r.risk }}">
+        <td>{{ r.risk }}</td>
+        <td>{{ r.stock_pct }}%</td>
+        <td class="num strong">{% include pct.html v=r.baseline %}</td>
+        {% if p.annualized %}<td class="num sub">{% include pct.html v=r.baseline_total %}</td>{% endif %}
+        {% for m in b.bands.shown %}{% assign band = r.bands[m.name] %}{% unless forloop.first %}{% assign c = "num hist" %}{% else %}{% assign c = "num" %}{% endunless %}
+        <td class="{{ c }}">{% include pct.html v=band.lo %}</td><td class="{{ c }}">{% include pct.html v=band.hi %}</td>{% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="refs">
+    <strong>{% include term.html id="reference-fund" text="LifeStrategy funds" %}:</strong>
+    {% assign funds = p.references | where: "kind", "fund" %}{% assign ends = p.references | where: "kind", "endpoint" %}
+    {% for r in funds %}{{ r.ticker | escape }} {% include pct.html v=r.value %}{% unless forloop.last %} · {% endunless %}{% endfor %}
+    <br><strong>{% include term.html id="endpoints" text="Ends of the line" %}:</strong>
+    {% for r in ends %}{{ r.name | escape }}: {% include pct.html v=r.value %}{% unless forloop.last %} · {% endunless %}{% endfor %}
+  </p>
+  {% if p.max_fund_gap_pp != nil %}<p class="trust">✓ Check: at each LifeStrategy fund's stock/bond mix, the model is within
+    {{ p.max_fund_gap_pp }} percentage points{% if p.annualized %} per year{% endif %} of the fund's actual return this period.
+    <a href="{{ '/methodology.html' | relative_url }}#model-vs-actual">Details</a></p>{% endif %}
+  {% if b.mapping.placeholder %}<p class="footnote">* Illustrative scores; see the note at the top.</p>{% endif %}
+
+  <details class="verify">
+    <summary>Check these numbers</summary>
+    <p>Each fund's {% include term.html id="total-return" text="total return" %} from close {{ p.start_date | date: "%b %-d, %Y" }} to close {{ p.end_date | date: "%b %-d, %Y" }},
+      with the prices and {% include term.html id="distribution" text="distributions" %} it comes from. Compare with the fund's performance page.</p>
+    <table class="grid narrow">
+      <thead><tr><th>Fund</th><th>Start price</th><th>End price</th><th>Distributions</th><th>Total return</th>{% if p.annualized %}<th>Per year</th>{% endif %}<th>Look up</th></tr></thead>
+      <tbody>{% for f in p.funds %}
+        <tr><td title="{{ f.name | escape }}">{{ f.ticker | escape }}</td>
+          {% if f.total_return == nil %}<td colspan="{% if p.annualized %}5{% else %}4{% endif %}">not enough history</td>{% else %}
+          <td class="num">{% include money.html v=f.start_price %}</td><td class="num">{% include money.html v=f.end_price %}</td>
+          <td class="num">{% if f.n_distributions > 0 %}{% include money.html v=f.distributions %} ({{ f.n_distributions }} paid){% else %}–{% endif %}</td>
+          <td class="num strong">{% include pct2.html v=f.total_return %}</td>{% if p.annualized %}<td class="num">{% include pct2.html v=f.annualized %}</td>{% endif %}{% endif %}
+          <td>{% for l in f.links %}<a href="{{ l[1] }}" target="_blank" rel="noopener">{{ l[0] | escape }}</a>{% unless forloop.last %} · {% endunless %}{% endfor %}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+    {% if p.example %}{% assign ex = p.example %}
+    <p class="example"><strong>Worked example, {{ ex.stock_pct }}% stocks (risk {{ ex.risk }}):</strong>
+      {% for r in ex.rows %}{{ r.weight }}% {{ r.ticker }} × {% include pct2.html v=r.total_return %}{% unless forloop.last %} + {% endunless %}{% endfor %}
+      = {% include pct2.html v=ex.weighted_sum %}.
+      {% if p.months > 1 %}{% include term.html id="rebalancing" text="Rebalancing" %} every month changes that by {{ ex.rebalancing_effect | times: 100 | round | divided_by: 100.0 }} percentage points, so the model's total is {% include pct2.html v=ex.model_total %}{% if ex.model_annualized %} ({% include pct2.html v=ex.model_annualized %} per year){% endif %}.{% else %}That's the model's return for this month.{% endif %}
+    </p>
+    {% endif %}
+  </details>
+</section>
+{% endfor %}
+
+<footer class="fineprint">
+  Hypothetical, backtested index portfolios; not investment advice and not for clients. Price data from Tiingo; not for
+  redistribution. Built {{ b.generated_at }}. <a href="{{ '/methodology.html' | relative_url }}">Methodology, checks &amp; definitions</a>.
+</footer>
+
+<script>
+  (function () {
+    var views = {};  // period key -> Vega view
+    var box = document.getElementById("show-hist");
+    var pick = document.getElementById("risk-pick");
+    var msg = document.getElementById("risk-msg");
+    var methods = {{ b.bands.shown | jsonify }};
+    var grids = {};
+    document.querySelectorAll("script.grid-data").forEach(function (el) { grids[el.dataset.period] = JSON.parse(el.textContent); });
+    var params = new URLSearchParams(location.search);
+    // ?hist=1 starts with the historical range shown; ?risk=47 starts with that score highlighted (both survive printing).
+    if (box && params.get("hist") === "1") box.checked = true;
+    if (params.get("risk")) pick.value = params.get("risk");
+
+    function eachView(fn) { Object.keys(views).forEach(function (k) { fn(views[k], k); }); }
+
+    function applyToggle() {
+      var on = !!(box && box.checked);
+      document.body.classList.toggle("show-hist", on);
+      eachView(function (v) { v.signal("show_hist", on).runAsync(); });
+    }
+
+    function fmt(v) { return v === null || v === undefined ? "–" : v.toFixed(1) + "%"; }
+
+    function applyPick() {
+      var raw = pick.value.trim();
+      var risk = raw === "" ? null : Math.round(Number(raw));
+      var lo = Number(pick.min), hi = Number(pick.max);
+      msg.textContent = "";
+      if (risk !== null && (isNaN(risk) || risk < lo || risk > hi)) {
+        msg.textContent = "Enter a score from " + lo + " to " + hi + ".";
+        risk = null;
+      }
+      eachView(function (v) { v.signal("risk_pick", risk === null ? -1 : risk).runAsync(); });
+      document.querySelectorAll("tr.picked").forEach(function (tr) { tr.classList.remove("picked"); });
+      document.querySelectorAll(".pick-summary").forEach(function (el) {
+        var row = risk === null ? null : (grids[el.dataset.period] || []).find(function (g) { return g.risk === risk; });
+        if (!row || row.baseline === null) { el.hidden = true; return; }
+        var tr = document.querySelector('table.grid[data-period="' + el.dataset.period + '"] tr[data-risk="' + risk + '"]');
+        if (tr) tr.classList.add("picked");
+        var perYear = row.baseline_total !== null && row.baseline_total !== undefined;
+        var parts = ["<strong>Risk score " + risk + "</strong> (" + Math.round(row.s * 100) + "% stocks): model <strong>" + fmt(row.baseline) +
+                     (perYear ? " per year</strong> (" + fmt(row.baseline_total) + " total)" : "</strong>")];
+        methods.forEach(function (m, i) {
+          var b = row.bands[m.name];
+          var span = m.label.toLowerCase() + " " + fmt(b.lo) + " to " + fmt(b.hi);
+          parts.push(i === 0 ? " · " + span : '<span class="hist-inline"> · ' + span + "</span>");
+        });
+        el.innerHTML = parts.join("");
+        el.hidden = false;
+      });
+      var url = new URL(location.href);
+      if (risk === null) url.searchParams.delete("risk"); else url.searchParams.set("risk", risk);
+      history.replaceState(null, "", url);
+    }
+
+    document.querySelectorAll(".chart[data-spec]").forEach(function (el) {
+      if (typeof vegaEmbed === "undefined") {
+        el.textContent = "Charts need the Vega libraries from cdn.jsdelivr.net (offline?). The table below has the same numbers.";
+        return;
+      }
+      vegaEmbed(el, el.dataset.spec, { renderer: "svg", actions: false })
+        .then(function (res) { views[el.id.replace("chart-", "")] = res.view; applyToggle(); applyPick(); })
+        .catch(function (err) { el.textContent = "Chart failed to load: " + err; });
+    });
+    if (box) box.addEventListener("change", applyToggle);
+    pick.addEventListener("input", applyPick);
+    document.getElementById("risk-clear").addEventListener("click", function () { pick.value = ""; applyPick(); pick.focus(); });
+    applyPick();
+  })();
+</script>

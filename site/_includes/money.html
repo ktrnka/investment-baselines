@@ -1,0 +1,1 @@
+{%- comment -%}Dollar amount with exactly 2 decimals.{%- endcomment -%}{%- assign cents = include.v | times: 100 | round -%}{%- assign dollars = cents | divided_by: 100 -%}{%- assign rem = cents | modulo: 100 -%}${{ dollars }}.{% if rem < 10 %}0{% endif %}{{ rem }}

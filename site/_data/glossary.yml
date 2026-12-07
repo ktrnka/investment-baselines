@@ -1,0 +1,76 @@
+# Plain-language definitions, used for hover text on the report and the glossary on the methodology page.
+# Edit here; both places update. (Hand-written: unlike baseline.json, this file is committed.)
+- id: model
+  term: Model portfolio
+  definition: >-
+    A hypothetical index portfolio at a given stock/bond mix, built the way Vanguard LifeStrategy funds are and
+    rebalanced to its target weights at every month-end. Computed from the funds' actual returns; no one holds it.
+- id: risk-score
+  term: Risk score
+  definition: >-
+    Where a portfolio sits on Nitrogen's 1-99 scale. For now the scores here are illustrative: a straight line from
+    20 (100% bonds) to 80 (100% stocks), not actual Nitrogen Risk Numbers.
+- id: total-return
+  term: Total return
+  definition: >-
+    Price change plus all distributions (dividends, interest, capital gains), reinvested. Net of fund expense
+    ratios; before any advisory fee.
+- id: per-year
+  term: Per year (annualized)
+  definition: >-
+    The yearly rate that compounds to the period's total return, the way Morningstar and fund fact sheets show
+    3- and 5-year returns. Example: 5.9% per year for 5 years is about 33% in total.
+- id: normal-range
+  term: Normal range
+  definition: >-
+    Where the model might reasonably have landed given the market over this same period. Other common index mixes
+    at the same stock/bond split (more or less international stock, with or without international bonds) are
+    compared with the model over every past period of the same length; the band is the model ± 2 standard
+    deviations of those gaps (about 95% of cases). Outside it means unusual compared with an index mix, not
+    necessarily a problem.
+- id: historical-range
+  term: Historical range
+  definition: >-
+    How much the model's returns at this mix have varied from one period to the next since mid-2013, good markets
+    and bad, shown as ± 2 standard deviations around this period's model return. Much wider than the normal range
+    because it ignores what the market did this period. Off by default.
+- id: std-dev
+  term: Standard deviation
+  definition: >-
+    A measure of spread. If outcomes are roughly bell-shaped, about two-thirds fall within ±1 standard deviation
+    and about 95% within ±2.
+- id: reference-fund
+  term: LifeStrategy funds (orange dots)
+  definition: >-
+    Real Vanguard LifeStrategy funds plotted at their stock/bond mix. Their actual returns should sit close to the
+    model line, which checks that the model is built correctly.
+- id: endpoints
+  term: 100% bonds / 100% stocks (diamonds)
+  definition: >-
+    The two ends of the model line. They're blends of the component funds, not single funds; the labels on each
+    chart show the recipe (e.g. 60% VTSAX + 40% VTIAX).
+- id: close-dates
+  term: Close-to-close dates
+  definition: >-
+    Each period runs from the closing price (NAV) on the last trading day before it to the close on its last
+    trading day, like month-end and quarter-end figures on fund sites.
+- id: rebalancing
+  term: Rebalancing effect
+  definition: >-
+    The model resets to its target weights each month-end, so over several months it differs a little from simply
+    averaging the funds' returns by weight. The worked examples show the size of that difference.
+- id: distribution
+  term: Distribution
+  definition: >-
+    A payout from a fund (dividends, interest, capital gains). On the ex-date the NAV drops by about the amount paid;
+    total return assumes it's reinvested.
+- id: data-correction
+  term: Data correction
+  definition: >-
+    A few distributions in our price data (Tiingo) don't match the fund's NAV drop that day. We replaced them with
+    the amount the NAV drop implies. This affects only the LifeStrategy dots, not the model.
+- id: compare-account
+  term: Comparing an account
+  definition: >-
+    Use the account's time-weighted return for the same dates, gross of the advisory fee, since the model has no
+    cash flows and no advisory fee.

@@ -1,0 +1,95 @@
+---
+layout: default
+title: How it's built and how to check it
+---
+{%- comment -%}
+  Methodology, verification and definitions. Same data as the report (site/_data/baseline.json) plus _data/glossary.yml.
+{%- endcomment -%}
+{% assign b = site.data.baseline %}
+{% assign primary = b.bands.shown | first %}
+{% assign first_period = b.periods | first %}
+{% assign pb = first_period.sigma_basis[primary.name] %}
+
+<p class="back"><a href="{{ '/' | relative_url }}">← Back to the report</a></p>
+<h1>How it's built and how to check it</h1>
+<p class="asof">Month ending <strong>{{ b.as_of_date | date: "%b %-d, %Y" }}</strong></p>
+
+<h2>The model portfolio</h2>
+<p>{{ b.baseline_description | escape }}. The split inside each half follows Vanguard's LifeStrategy funds. Returns are {{ b.returns_basis | escape }}. Total return is price change plus reinvested distributions, net of the funds'
+  expense ratios, before any advisory fee.</p>
+<p>The risk score sets the stock/bond mix. {{ b.mapping.description | escape }}.{% if b.mapping.placeholder %}
+  <strong>These scores are illustrative, not Nitrogen Risk Numbers.</strong> Once we have Nitrogen's scores for the LifeStrategy funds, the
+  model will use them instead.{% endif %}</p>
+
+<h2>The ranges</h2>
+<dl class="meta wide">
+  {% for m in b.bands.shown %}<dt>{{ m.label | escape }}</dt><dd>{{ m.description | escape }} Shown as ±{{ first_period.k_label }} standard deviations
+    (about {{ first_period.k_coverage }}% of cases, if outcomes are roughly bell-shaped).</dd>{% endfor %}
+</dl>
+<p>History used: {{ pb.first_window_start | append: "-01" | date: "%B %Y" }} to {{ pb.last_window_end | append: "-01" | date: "%B %Y" }}, the span
+  when all four component funds have data (the international bond fund starts in mid-2013). That excludes 2008 and 2000–02, so the ranges
+  reflect a mostly calm stretch. Longer periods rest on fewer distinct stretches of history: the 5-year range draws on only about
+  {% assign p5 = b.periods | last %}{% assign s5 = p5.sigma_basis[primary.name] %}{{ s5.n_windows | plus: p5.months | minus: 1 | divided_by: p5.months }}
+  non-overlapping 5-year periods, so treat it as rough.</p>
+
+<h2>Comparing an account</h2>
+<p>Use the account's time-weighted return for the same close-to-close dates, gross of the advisory fee. The model has no cash flows and
+  no advisory fee. Accounts holding munis, cash, individual stocks or active funds will often land outside the normal range. That means
+  they're unusual compared with an index mix, not that something is wrong.</p>
+
+<h2>Check against Vanguard's published returns</h2>
+<p>Our returns for the LifeStrategy funds, in the form Vanguard publishes them: 1 year total, 3/5/10 years per year, as of
+  {{ b.as_of_date | date: "%b %-d, %Y" }}. Vanguard shows month-end and quarter-end figures on each fund's Performance tab.
+  {% unless b.published_check[0].published %}Vanguard's figures haven't been entered yet; once they're added to the config, this table shows the gaps.{% endunless %}</p>
+<table class="grid narrow">
+  <thead><tr><th>Fund</th><th>1 yr</th><th>3 yrs, per yr</th><th>5 yrs, per yr</th><th>10 yrs, per yr</th>{% if b.published_check[0].published %}<th>Gap vs. Vanguard</th>{% endif %}<th>Look up</th></tr></thead>
+  <tbody>{% for r in b.published_check %}
+    <tr><td title="{{ r.name | escape }}">{{ r.ticker | escape }}</td>
+      {% for lab in site.data.published_periods %}<td class="num">{% if r[lab] == nil %}–{% else %}{{ r[lab] }}%{% endif %}</td>{% endfor %}
+      {% if r.published %}<td>{% for g in r.gap_pp %}{{ g[0] }} {{ g[1] }}pp{% unless forloop.last %}, {% endunless %}{% endfor %}</td>{% endif %}
+      <td>{% for l in r.links %}<a href="{{ l[1] }}" target="_blank" rel="noopener">{{ l[0] | escape }}</a>{% unless forloop.last %} · {% endunless %}{% endfor %}</td></tr>
+  {% endfor %}</tbody>
+</table>
+
+<h2 id="model-vs-actual">Model vs. the actual LifeStrategy funds</h2>
+<p>Model return at each fund's stock/bond mix minus the fund's actual return, in percentage points (per year for 3 and 5 years).
+  Positive means the model did better than the fund. Small gaps are
+  expected: LifeStrategy funds hold Total Bond Market II (not available to individual investors), pay a small fund-of-funds cost, and rebalance on
+  their own schedule.</p>
+<table class="grid narrow">
+  <thead><tr><th>Fund</th>{% for p in b.periods %}<th>{{ p.label }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for ref in first_period.references %}{% if ref.kind == "fund" %}
+    <tr><td>{{ ref.ticker | escape }}</td>
+    {% for p in b.periods %}{% assign v = p.validation | where: "ticker", ref.ticker | first %}
+      {% if v %}<td class="num{% if v.flag %} flag{% endif %}">{{ v.gap_pp | times: 100 | round | divided_by: 100.0 }}{% if v.flag %} ⚑{% endif %}</td>{% else %}<td class="num">–</td>{% endif %}
+    {% endfor %}
+    </tr>
+  {% endif %}{% endfor %}
+  </tbody>
+</table>
+
+{% if b.data_quality.distribution_overrides.size > 0 %}
+<h2>Data corrections</h2>
+<p>On these days our price data (Tiingo) recorded a distribution that doesn't match the fund's drop in NAV. We used the amount the NAV drop
+  implies instead. This affects only the LifeStrategy dots, not the model. Vanguard's distribution history would confirm the true amounts.</p>
+<table class="grid narrow">
+  <thead><tr><th>Fund</th><th>Date</th><th>Recorded</th><th>Used</th><th>Basis</th></tr></thead>
+  <tbody>{% for o in b.data_quality.distribution_overrides %}
+    <tr><td>{{ o.ticker | escape }}</td><td>{{ o.date | date: "%b %-d, %Y" }}</td><td class="num">${{ o.tiingo | round: 4 }}</td><td class="num">${{ o.div_cash | round: 4 }}</td><td>{{ o.source | escape }}</td></tr>
+  {% endfor %}</tbody>
+</table>
+{% endif %}
+
+{% if b.warnings.size > 0 %}
+<h2>Technical notes from the build</h2>
+<ul class="tech">{% for w in b.warnings %}<li>{{ w | escape }}</li>{% endfor %}</ul>
+{% endif %}
+
+<h2 id="glossary">Definitions</h2>
+<dl class="glossary">
+  {% for g in site.data.glossary %}<dt id="g-{{ g.id }}">{{ g.term | escape }}</dt><dd>{{ g.definition | escape }}</dd>{% endfor %}
+</dl>
+
+<footer class="fineprint">Hypothetical, backtested index portfolios; not investment advice and not for clients. Price data from Tiingo; not for
+  redistribution. Built {{ b.generated_at }}.</footer>

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "investment-baselines"
+version = "0.1.0"
+description = "Risk-level return baselines (LifeStrategy-style blends) with normal-range bands, from public fund data"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "altair>=6.3,<7",  # Vega-Lite version pinned in site/_config.yml must match
+    "click",
+    "numpy",
+    "pandas",
+    "python-dotenv",
+    "pyyaml",
+    "requests",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[project.scripts]
+baseline = "baseline.build:cli"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/baseline"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 150
+
+[tool.ruff.lint]
+extend-select = ["I", "F401"]

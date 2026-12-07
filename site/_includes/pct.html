@@ -1,0 +1,1 @@
+{% if include.v == nil %}–{% else %}{{ include.v | times: 10 | round | divided_by: 10.0 }}%{% endif %}

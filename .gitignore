@@ -1,0 +1,28 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Tiingo data: personal-use license, do not commit or redistribute
+data/cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Jekyll
+site/_site/
+site/.jekyll-cache/
+site/.jekyll-metadata
+site/.bundle/
+site/vendor/
+
+.DS_Store
+
+# Build outputs are Tiingo-derived data too: regenerate with `uv run baseline build`
+site/_data/baseline.json
+site/assets/specs/

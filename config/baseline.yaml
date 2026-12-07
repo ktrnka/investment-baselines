@@ -1,0 +1,122 @@
+# Risk-level return baseline configuration.
+# Everything the build needs lives here; see docs/decisions.md for why things are set this way.
+
+data:
+  source: tiingo   # the only supported source for now
+  cache_dir: data/cache
+  start_date: "1990-01-01"
+  # Re-download a ticker when its cached file is older than this (ignored with --offline).
+  max_cache_age_hours: 24
+
+returns:
+  # Period key -> number of trailing months ending at the as-of month,
+  # or last_quarter = the latest complete calendar quarter (the quarterly review).
+  periods:
+    1m: 1
+    qtr: last_quarter
+    12m: 12
+    3y: 36
+    5y: 60
+  # true  = periods longer than 12 months are shown per year (annualized), with the total alongside.
+  # false = every period shows the total return for the period.
+  annualize_over_1y: true
+
+baseline:
+  # LifeStrategy-style building blocks (Admiral shares; see docs/decisions.md).
+  components:
+    us_stock: VTSAX
+    intl_stock: VTIAX
+    us_bond: VBTLX
+    intl_bond: VTABX
+  # Split of each half, per Vanguard LifeStrategy fact sheets.
+  # Weights are reset every month-end (monthly rebalancing).
+  us_share_of_stocks: 0.6
+  intl_share_of_bonds: 0.3
+  # Risk scores computed (charts) and listed in the tables (every table_step).
+  risk_grid:
+    min: 20
+    max: 80
+    step: 1
+  table_step: 5
+
+risk_mapping:
+  # linear: risk `lo` = all bonds, risk `hi` = all stocks.
+  # anchors: piecewise-linear through (stock_share, risk) points, e.g. real Nitrogen scores.
+  type: linear
+  linear:
+    lo: 20
+    hi: 80
+  anchors:
+    - [0.0, 20]
+    - [0.2, 32]
+    - [0.4, 44]
+    - [0.6, 56]
+    - [0.8, 68]
+    - [1.0, 80]
+  # Set to false once the scores come from Nitrogen rather than the linear assumption.
+  placeholder_scores: true
+
+reference_funds:
+  - {ticker: VASIX, name: "LifeStrategy Income (20/80)", stock_share: 0.2}
+  - {ticker: VSCGX, name: "LifeStrategy Conservative Growth (40/60)", stock_share: 0.4}
+  - {ticker: VSMGX, name: "LifeStrategy Moderate Growth (60/40)", stock_share: 0.6}
+  - {ticker: VASGX, name: "LifeStrategy Growth (80/20)", stock_share: 0.8}
+
+bands:
+  # Which band is the "normal range" (blue band, table columns): peer_dispersion | absolute
+  method: peer_dispersion
+  # Other methods for comparison (the "historical range": gray band and extra columns, shown when its checkbox is ticked). [] to drop.
+  compare_with: [absolute]
+  # Band = baseline ± k·σ, per period.
+  k:
+    1m: 2.0
+    qtr: 2.0
+    12m: 2.0
+    3y: 2.0
+    5y: 2.0
+  # Peer portfolios for peer_dispersion: every combination at the same stock share.
+  # (The combination identical to the baseline is skipped: it would add zeros by construction.)
+  peers:
+    us_share_of_stocks: [1.0, 0.8, 0.6, 0.5]
+    intl_share_of_bonds: [0.0, 0.3]
+
+validation:
+  # Flag blend-vs-LifeStrategy gaps bigger than this (percentage points), per period.
+  # 12m is looser than 1m because tracking gaps accumulate; 3y/5y are compared per year.
+  flag_gap_pp:
+    1m: 0.2
+    qtr: 0.3
+    12m: 0.5
+    3y: 0.3   # annualized
+    5y: 0.3   # annualized
+  # Flag distribution days where a reference fund's return differs from its component blend by more than this.
+  distribution_check_pp: 0.5
+  # Optional: Vanguard's published month-end returns (percent; 3y/5y/10y annualized as Vanguard shows them).
+  # Fill in to have the build report gaps, e.g.:
+  # published_returns:
+  #   - {ticker: VSMGX, as_of: "2026-11", "1y": 0.0, "3y": 0.0, "5y": 0.0, "10y": 0.0}
+  published_returns: []
+
+# Corrections to Tiingo distribution records (divCash), applied before computing total returns.
+# Found by the build's distribution check: on these days the recorded distribution doesn't match the NAV drop.
+# Values below are ESTIMATES (the NAV drop not explained by the same-day component blend move).
+# Replace with Vanguard's published distribution amounts when available.
+distribution_overrides:
+  - {ticker: VASIX, date: "2017-12-28", div_cash: 0.146, tiingo: 0.0197, source: "estimate from NAV drop"}
+  - {ticker: VSCGX, date: "2017-12-28", div_cash: 0.201, tiingo: 0.0506, source: "estimate from NAV drop"}
+  - {ticker: VSMGX, date: "2017-12-28", div_cash: 0.368, tiingo: 0.0434, source: "estimate from NAV drop"}
+  - {ticker: VASIX, date: "2024-12-30", div_cash: 0.510, tiingo: 0.807742, source: "estimate from NAV drop"}
+  - {ticker: VSCGX, date: "2024-12-30", div_cash: 1.066, tiingo: 1.848542, source: "estimate from NAV drop"}
+  - {ticker: VSMGX, date: "2024-12-30", div_cash: 1.893, tiingo: 3.236158, source: "estimate from NAV drop"}
+
+# Display names for tickers (reference funds use their `name` above unless listed here).
+fund_names:
+  VTSAX: "Vanguard Total Stock Market Index Admiral"
+  VTIAX: "Vanguard Total International Stock Index Admiral"
+  VBTLX: "Vanguard Total Bond Market Index Admiral"
+  VTABX: "Vanguard Total International Bond Index Admiral"
+
+# Where to look a fund up, for checking our numbers. {ticker} / {ticker_lower} are filled in.
+fund_links:
+  Morningstar: "https://www.morningstar.com/funds/xnas/{ticker_lower}/performance"
+  Vanguard: "https://investor.vanguard.com/investment-products/mutual-funds/profile/{ticker_lower}"

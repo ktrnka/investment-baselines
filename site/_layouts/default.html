@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{{ page.title | default: site.title }}</title>
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  {% for s in site.vega_scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/{{ s.file }}" integrity="{{ s.sri }}" crossorigin="anonymous"></script>
+  {% endfor %}
+</head>
+<body>
+  <main>
+    {{ content }}
+  </main>
+</body>
+</html>
